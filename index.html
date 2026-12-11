@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PokéQuest: Phonics &amp; Critter League!</title>
+  <style>
+    :root {
+      --gb-darkest: #0f380f;
+      --gb-dark: #306230;
+      --gb-light: #8bac0f;
+      --gb-lightest: #9bbc0f;
+      --shell-yellow: #f8d030;
+      --shell-blue: #3b4cca;
+      --shell-red: #ee1515;
+      --card-bg: #fffdf5;
+      --ink: #1e241e;
+      --accent-green: #2ecc71;
+      --accent-amber: #f39c12;
+      --accent-red: #e74c3c;
+      --border-thick: 4px solid #1e241e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Courier New', Courier, monospace;
+      background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    #app-shell {
+      width: 100%;
+      max-width: 720px;
+      min-height: 100vh;
+      background: #e8ecf1;
+      border-left: var(--border-thick);
+      border-right: var(--border-thick);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Top GameBoy Handheld Bezel Header */
+    .gb-header {
+      background: var(--shell-red);
+      color: #fff;
+      padding: 10px 14px;
+      border-bottom: var(--border-thick);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gb-lens-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lens-big {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #8be9fd, #1e90ff 60%, #0a3d62);
+      border: 3px solid #fff;
+      box-shadow: 0 0 8px rgba(139, 233, 253, 0.9);
+    }
+
+    .lens-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid #1e241e;
+    }
+    .dot-r { background: #ff5555; }
+    .dot-y { background: #f1fa8c; }
+    .dot-g { background: #50fa7b; }
+
+    .game-brand {
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      text-shadow: 2px 2px 0 #1e241e;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .mini-btn {
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 6px 10px;
+      border: 3px solid #1e241e;
+      border-radius: 8px;
+      background: var(--shell-yellow);
+      color: #1e241e;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #1e241e;
+    }
+    .mini-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #1e241e;
+    }
+
+    /* HUD Status Bar */
+    .hud-bar {
+      background: var(--gb-darkest);
+      color: #d8f8b7;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      border-bottom: var(--border-thick);
+    }
+
+    .hud-pill {
+      background: var(--gb-dark);
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 2px solid var(--gb-light);
+    }
+
+    /* Main Screen Area */
+    .screen-container {
+      flex: 1;
+      padding: 14px;
+      background: #d7e8ba;
+      background-image: radial-gradient(#b8d48c 1px, transparent 1px);
+      background-size: 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadePop 0.25s ease-out;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadePop {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Pixel Panel Box */
+    .gb-box {
+      background: var(--card-bg);
+      border: var(--border-thick);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 5px 5px 0 rgba(30, 36, 30, 0.25);
+    }
+
+    .gb-title {
+      margin: 0 0 8px 0;
+      font-size: 1.25rem;
+      color: var(--shell-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      margin: 0 0 10px 0;
+      font-size: 0.98rem;
+      line-height: 1.4;
+      font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+    }
+
+    /* Form & Character Customisation */
+    .input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .input-label {
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .trainer-input {
+      font-family: 'Trebuchet MS', sans-serif;
+      font-size: 1.15rem;
+      font-weight: bold;
+      padding: 12px;
+      border: var(--border-thick);
+      border-radius: 10px;
+      background: #fff;
+      color: #1e241e;
+      width: 100%;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .choice-card {
+      background: #f4f7f0;
+      border: 3px solid #1e241e;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .choice-card.selected {
+      background: #fff3b0;
+      border-color: var(--shell-red);
+      box-shadow: 0 0 0 3px var(--shell-yellow);
+      transform: scale(1.03);
+    }
+
+    .choice-name {
+      font-weight: 900;
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .choice-tag {
+      font-size: 0.78rem;
+      color: #444;
+      font-family: 'Trebuchet MS', sans-serif;
+    }
+
+    /* Animated SVG Critters */
+    @keyframes floatBounce {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.04); }
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      75% { transform: rotate(6deg); }
+    }
+
+    .critter-anim {
+      display: inline-block;
+      animation: floatBounce 2s infinite ease-in-out;
